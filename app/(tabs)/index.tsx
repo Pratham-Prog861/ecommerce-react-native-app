@@ -1,14 +1,28 @@
-import { StyleSheet } from 'react-native';
-
-import EditScreenInfo from '@/components/EditScreenInfo';
-import { Text, View } from '@/components/Themed';
+import { Stack } from "expo-router";
+import { useContext, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import ProductGrid from "@/components/ProductGrid";
+import SearchBar from "@/components/SearchBar";
+import { StoreContext } from "@/context/ecommerce-context";
 
 export default function TabOneScreen() {
+  const { products } = useContext(StoreContext);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredProducts = products.filter(
+    (p) =>
+      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.brand?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.category.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Tab One</Text>
-      <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
-      <EditScreenInfo path="app/(tabs)/index.tsx" />
+      <Stack.Screen options={{ title: "LuxeStore" }} />
+      <View style={styles.searchContainer}>
+        <SearchBar value={searchQuery} onChangeText={setSearchQuery} />
+      </View>
+      <ProductGrid products={filteredProducts} />
     </View>
   );
 }
@@ -16,16 +30,9 @@ export default function TabOneScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#fff",
   },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
+  searchContainer: {
+    paddingHorizontal: 4,
   },
 });

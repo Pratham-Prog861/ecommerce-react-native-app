@@ -18,10 +18,10 @@ export type ViewProps = ThemeProps & DefaultView['props'];
 
 export function useThemeColor(
   props: { light?: string; dark?: string },
-  colorName: keyof typeof Colors.light & keyof typeof Colors.dark
+  colorName: keyof typeof Colors.light
 ) {
-  const theme = useColorScheme() ?? 'light';
-  const colorFromProps = props[theme];
+  const theme = (useColorScheme() ?? 'light') as "light" | "dark";
+  const colorFromProps = props[theme] ?? props.light ?? props.dark;
 
   if (colorFromProps) {
     return colorFromProps;
